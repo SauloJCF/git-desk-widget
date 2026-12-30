@@ -32,7 +32,9 @@ npm run tauri dev
 npm run tauri build
 ```
 
-## Permissões dos Tokens
+## Permissões e Segurança dos Tokens
+
+Os tokens são salvos de forma criptografada no **Gerenciador de Credenciais do Windows** (*Credenciais Genéricas*: `git-desk-widget:github_token` e `git-desk-widget:gitlab_token`) e **nunca** são gravados no `config.json`.
 
 - **GitHub (Personal Access Token):**
   - *Classic token:* escopo `repo` (ou `public_repo` apenas para repositórios públicos).

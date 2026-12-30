@@ -2,6 +2,7 @@ mod config;
 mod desktop_pin;
 mod models;
 mod providers;
+mod secrets;
 
 use crate::models::{
     AppConfig, ConnectionTestResult, DashboardSnapshot, Provider, RemoteRepoSummary, WindowBounds,
