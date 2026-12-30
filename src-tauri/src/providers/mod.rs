@@ -236,3 +236,67 @@ fn repo_error(repo: &RepoConfig, msg: &str) -> RepoMetrics {
         error: Some(msg.to_string()),
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn merged_counts_buckets_1h_2h_2d() {
+        let now = Utc::now();
+        let timestamps = vec![
+            now - Duration::minutes(15), // entra em 1h, 2h e 2d
+            now - Duration::minutes(90), // entra em 2h e 2d
+            now - Duration::hours(10),   // entra apenas em 2d
+            now - Duration::hours(50),   // fora das 48h
+        ];
+
+        let mut counts = MergedCounts::default();
+        accumulate_merged_counts(&timestamps, now, &mut counts);
+
+        assert_eq!(counts.last_1h, 1);
+        assert_eq!(counts.last_2h, 2);
+        assert_eq!(counts.last_2d, 3);
+    }
+
+    #[test]
+    fn my_prs_prioritizes_failed_pipeline_then_pending_review() {
+        let mut prs = vec![
+            MyPullRequest {
+                number: 1,
+                title: "Pronto".into(),
+                url: "https://example.com/1".into(),
+                draft: false,
+                pipeline_status: PipelineStatus::Success,
+                pending_review: false,
+                changes_requested: false,
+                updated_at: "2026-12-30T20:00:00Z".into(),
+            },
+            MyPullRequest {
+                number: 2,
+                title: "Aguardando review".into(),
+                url: "https://example.com/2".into(),
+                draft: false,
+                pipeline_status: PipelineStatus::Success,
+                pending_review: true,
+                changes_requested: false,
+                updated_at: "2026-12-30T19:00:00Z".into(),
+            },
+            MyPullRequest {
+                number: 3,
+                title: "Pipeline quebrada".into(),
+                url: "https://example.com/3".into(),
+                draft: false,
+                pipeline_status: PipelineStatus::Failed,
+                pending_review: false,
+                changes_requested: false,
+                updated_at: "2026-12-30T18:00:00Z".into(),
+            },
+        ];
+
+        sort_my_prs(&mut prs);
+        let numbers: Vec<u64> = prs.iter().map(|p| p.number).collect();
+        assert_eq!(numbers, vec![3, 2, 1]);
+    }
+}
+
