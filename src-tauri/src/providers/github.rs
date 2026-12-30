@@ -51,7 +51,16 @@ async fn run_graphql<T: for<'de> Deserialize<'de>>(
         if !errors.is_empty() {
             let msg = errors
                 .into_iter()
-                .map(|e| e.message)
+                .map(|e| {
+                    if e.message.contains("Could not resolve to a Repository") {
+                        format!(
+                            "{} (Verifique se o nome está correto e se o token tem permissão 'repo' / acesso à organização ou SSO autorizado.)",
+                            e.message
+                        )
+                    } else {
+                        e.message
+                    }
+                })
                 .collect::<Vec<_>>()
                 .join("; ");
             return Err(msg);
