@@ -1,3 +1,4 @@
+mod autostart;
 mod config;
 mod desktop_pin;
 mod models;
@@ -41,6 +42,7 @@ async fn save_app_config(
     }
 
     config::save_config(&app, &new_config)?;
+    autostart::set_autostart(new_config.start_with_windows)?;
     *state.config.write().await = new_config.clone();
 
     let snapshot = providers::fetch_dashboard(&state.http, &new_config).await;
@@ -310,7 +312,13 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .setup(|app| {
-            let initial_config = config::load_config(app.handle());
+            let mut initial_config = config::load_config(app.handle());
+            if initial_config.start_with_windows {
+                // Garante que o caminho registrado no Windows aponta para o executável atual
+                let _ = autostart::set_autostart(true);
+            } else if autostart::is_autostart_enabled() {
+                initial_config.start_with_windows = true;
+            }
             let http = providers::build_http_client()
                 .expect("Não foi possível criar cliente HTTP reqwest");
 

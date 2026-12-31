@@ -21,6 +21,7 @@ export interface AppConfig {
   refresh_interval_minutes: number;
   merged_only_configured_repos: boolean;
   pinned_to_desktop: boolean;
+  start_with_windows: boolean;
   repos: RepoConfig[];
   window_bounds?: WindowBounds | null;
 }

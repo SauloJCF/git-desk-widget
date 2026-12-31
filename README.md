@@ -5,6 +5,7 @@ Widget leve para a área de trabalho do Windows construído com **Tauri v2 (Rust
 ## Funcionalidades
 
 - **Fixado na área de trabalho:** fica colado ao papel de parede (atrás das janelas abertas, fora do Alt+Tab e da barra de tarefas, visível no `Win+D`), com modo de destravar para mover/redimensionar e controles pela bandeja do sistema (*system tray*).
+- **Inicialização automática com o Windows:** opção nas configurações para iniciar o widget automaticamente ao ligar o PC (`HKCU\...\Run`).
 - **Atualização automática a cada 5 minutos** + botão manual de atualizar.
 - **Resumo dos seus merges integrados:** última **1 hora**, últimas **2 horas** e últimos **2 dias**.
 - **Visão por repositório (GitHub e GitLab):**

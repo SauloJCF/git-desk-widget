@@ -23,6 +23,8 @@ struct PersistedConfig {
     #[serde(default = "default_true")]
     pinned_to_desktop: bool,
     #[serde(default)]
+    start_with_windows: bool,
+    #[serde(default)]
     repos: Vec<RepoConfig>,
     #[serde(default)]
     window_bounds: Option<WindowBounds>,
@@ -44,6 +46,7 @@ impl From<&AppConfig> for PersistedConfig {
             refresh_interval_minutes: cfg.refresh_interval_minutes,
             merged_only_configured_repos: cfg.merged_only_configured_repos,
             pinned_to_desktop: cfg.pinned_to_desktop,
+            start_with_windows: cfg.start_with_windows,
             repos: cfg.repos.clone(),
             window_bounds: cfg.window_bounds.clone(),
         }
@@ -121,6 +124,7 @@ pub fn load_config(app: &AppHandle) -> AppConfig {
         refresh_interval_minutes: persisted.refresh_interval_minutes.max(1),
         merged_only_configured_repos: persisted.merged_only_configured_repos,
         pinned_to_desktop: persisted.pinned_to_desktop,
+        start_with_windows: persisted.start_with_windows,
         repos: persisted.repos,
         window_bounds: persisted.window_bounds,
     }

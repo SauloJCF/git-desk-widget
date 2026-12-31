@@ -36,6 +36,7 @@ const defaultConfig: AppConfig = {
   refresh_interval_minutes: 5,
   merged_only_configured_repos: false,
   pinned_to_desktop: true,
+  start_with_windows: false,
   repos: [],
   window_bounds: null,
 };
@@ -373,6 +374,10 @@ function renderSettings(): string {
           <input id="check-merged-only" type="checkbox" ${draft.merged_only_configured_repos ? "checked" : ""} />
           <span>Contar merges integrados apenas dos repos listados</span>
         </label>
+        <label class="checkbox-row">
+          <input id="check-autostart" type="checkbox" ${draft.start_with_windows ? "checked" : ""} />
+          <span>Iniciar automaticamente com o Windows</span>
+        </label>
       </div>
     </div>
 
@@ -485,6 +490,7 @@ function bindSettingsEvents() {
   const glInput = document.getElementById("input-gl-token") as HTMLInputElement | null;
   const intervalInput = document.getElementById("input-interval") as HTMLInputElement | null;
   const mergedOnlyCheck = document.getElementById("check-merged-only") as HTMLInputElement | null;
+  const autostartCheck = document.getElementById("check-autostart") as HTMLInputElement | null;
   const manualProviderSel = document.getElementById("select-manual-provider") as HTMLSelectElement | null;
   const manualRepoInput = document.getElementById("input-manual-repo") as HTMLInputElement | null;
   const manualLabelInput = document.getElementById("input-manual-label") as HTMLInputElement | null;
@@ -508,6 +514,10 @@ function bindSettingsEvents() {
 
   mergedOnlyCheck?.addEventListener("change", () => {
     state.draftConfig.merged_only_configured_repos = mergedOnlyCheck.checked;
+  });
+
+  autostartCheck?.addEventListener("change", () => {
+    state.draftConfig.start_with_windows = autostartCheck.checked;
   });
 
   manualProviderSel?.addEventListener("change", () => {

@@ -44,6 +44,9 @@ pub struct AppConfig {
     /// Mantém o widget colado no papel de parede ao iniciar.
     #[serde(default = "default_true")]
     pub pinned_to_desktop: bool,
+    /// Inicia o widget automaticamente junto com o Windows.
+    #[serde(default)]
+    pub start_with_windows: bool,
     #[serde(default)]
     pub repos: Vec<RepoConfig>,
     #[serde(default)]
@@ -66,6 +69,7 @@ impl Default for AppConfig {
             refresh_interval_minutes: default_refresh_minutes(),
             merged_only_configured_repos: false,
             pinned_to_desktop: true,
+            start_with_windows: false,
             repos: Vec::new(),
             window_bounds: None,
         }
