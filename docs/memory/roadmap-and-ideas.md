@@ -8,4 +8,3 @@ Funcionalidades já discutidas com o usuário, deixadas fora da `v0.1.0` de prop
   - Configurável por repositório.
 - **Interação em "Sem revisor":** permitir clicar no contador `Sem revisor` de um card para expandir/abrir diretamente os PRs/MRs de colegas aguardando revisor.
 - **Customização visual:** controle de opacidade/transparência e opção de colapsar/expandir cards por repositório.
-- **CI/CD no GitHub Actions:** workflow para rodar `npm run build` + `cargo test` em PRs e publicar releases automaticamente ao criar tags `v*`.
