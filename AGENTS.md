@@ -15,11 +15,15 @@ Widget leve para a área de trabalho do Windows (**Tauri v2 / Rust** + **Vite / 
 - **Zero dependências desnecessárias:** prefira APIs nativas via `windows-sys` (já presente) e TypeScript/CSS puro no frontend para preservar o executável compacto (~4,7 MB) e baixo consumo de RAM.
 - **Layout com scroll:** todo card filho direto de containers flex com `overflow-y: auto` (`.content`, `.settings-view`) precisa de `flex-shrink: 0` para evitar achatamento vertical.
 
-## Verificação antes de commitar
+## Fluxo de trabalho (Git & PR)
 
-1. Frontend: `npm run build` (roda `tsc && vite build` — deve finalizar sem erros).
-2. Backend: `cargo test --manifest-path src-tauri/Cargo.toml` (todos os testes passando, incluindo round-trips Win32 de credenciais e registro).
-3. Release Windows (quando alterar bundle, ícones, Win32 ou autostart): `npm run tauri build`.
+1. Crie sempre um novo ramo a partir de `main` atualizado (`feat/<slug>`, `fix/<slug>`, `chore/<slug>`, `docs/<slug>`).
+2. Antes de commitar, execute as verificações abaixo e confirme que todas passam:
+   - Frontend: `npm run build` (`tsc && vite build`).
+   - Backend: `cargo test --manifest-path src-tauri/Cargo.toml`.
+   - Release Windows (quando alterar bundle, ícones, Win32 ou autostart): `npm run tauri build`.
+3. Se a tarefa revelou um trade-off arquitetural ou um *gotcha* recorrente, atualize `docs/adr/` ou `docs/memory/` no mesmo ramo.
+4. Envie o ramo e abra um **Pull Request** para `main` (com resumo da mudança, evidências de verificação e risco de merge). Aguarde revisão/aprovação antes de fazer merge.
 
 ## Ponteiros de contexto
 
