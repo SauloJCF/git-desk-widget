@@ -1,0 +1,70 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release-windows:
+    name: Build & Publish Windows Release
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify SemVer synchronization across manifests
+        shell: pwsh
+        run: |
+          $tagVersion = "${{ github.ref_name }}".TrimStart('v')
+          $pkgVersion = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          $tauriVersion = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
+          $cargoToml = Get-Content src-tauri/Cargo.toml -Raw
+          if ($cargoToml -match '(?m)^version\s*=\s*"([^"]+)"') { $cargoVersion = $Matches[1] } else { throw "Could not parse Cargo.toml version" }
+
+          Write-Host "Tag: $tagVersion | package.json: $pkgVersion | Cargo.toml: $cargoVersion | tauri.conf.json: $tauriVersion"
+          if ($pkgVersion -ne $tagVersion -or $cargoVersion -ne $tagVersion -or $tauriVersion -ne $tagVersion) {
+            throw "Version mismatch! Sync package.json, src-tauri/Cargo.toml, and src-tauri/tauri.conf.json to $tagVersion before tagging."
+          }
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Run Rust unit tests
+        run: cargo test --manifest-path src-tauri/Cargo.toml
+
+      - name: Build Tauri release and NSIS installer
+        run: npm run tauri build
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $installer = (Get-ChildItem "src-tauri/target/release/bundle/nsis/*-setup.exe" | Select-Object -First 1).FullName
+          $portable = (Resolve-Path "src-tauri/target/release/git-desk-widget.exe").Path
+
+          gh release create $tag `
+            --title "Git Desk Widget $tag" `
+            --generate-notes `
+            "$installer#Instalador Windows (x64 - NSIS)" `
+            "$portable#Executavel Portatil (x64)"

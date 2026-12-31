@@ -6,7 +6,6 @@ static IS_PINNED: AtomicBool = AtomicBool::new(true);
 #[cfg(windows)]
 mod win {
     use super::IS_PINNED;
-    use std::ffi::c_void;
     use std::sync::atomic::Ordering;
     use tauri::WebviewWindow;
     use windows_sys::Win32::Foundation::{HWND, LPARAM, LRESULT, WPARAM};
@@ -24,7 +23,7 @@ mod win {
         let raw = window
             .hwnd()
             .map_err(|e| format!("Falha ao obter HWND da janela: {e}"))?;
-        Ok(raw.0 as *mut c_void)
+        Ok(raw.0)
     }
 
     unsafe fn find_progman() -> HWND {
